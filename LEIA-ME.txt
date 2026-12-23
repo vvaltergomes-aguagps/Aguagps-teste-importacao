@@ -1,0 +1,9 @@
+ÁguaGPS - protótipo PWA
+1. Este pacote contém os ficheiros-fonte da aplicação web instalável, não um APK.
+2. Para instalar como aplicação Android, os ficheiros têm de ser publicados num alojamento HTTPS.
+3. Depois de abrir o endereço no Chrome Android, usar o menu e escolher 'Adicionar ao ecrã principal' / 'Instalar aplicação'.
+4. Importar os dois Excel separadamente: clientes e coordenadas.
+5. O vínculo é feito pelo campo ramal. O ficheiro de coordenadas usa x=latitude e y=longitude.
+6. Os dados importados ficam na base de dados local do navegador (IndexedDB).
+7. O primeiro carregamento e a biblioteca de leitura Excel requerem Internet. A consulta fica disponível offline após carregamento e instalação bem-sucedidos.
+8. Protótipo inicial: testar cuidadosamente com cópias dos Excel. Não usar ainda como sistema operacional definitivo.

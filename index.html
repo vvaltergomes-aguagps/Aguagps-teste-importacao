@@ -1,0 +1,1414 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17365d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>ÁguaGPS</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#17231f;background:#f3f7f5}
+*{box-sizing:border-box}body{margin:0}header{
+  background:#17365d;
+  color:white;
+  padding:22px 20px;
+}
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.brand-icon{
+  font-size:32px;
+  line-height:1;
+}
+header h1{
+  font-size:1.8rem;
+  margin:0 0 4px;
+}
+header p{
+  margin:0;
+  opacity:.85;
+  font-size:.95rem;
+}
+h1{font-size:1.45rem;margin:0 0 4px}header p{margin:0;opacity:.9;font-size:.92rem}
+main{max-width:760px;margin:auto;padding:14px}.card{background:white;border-radius:14px;padding:15px;margin:12px 0;box-shadow:0 2px 10px #1231}
+h2{font-size:1.05rem;margin:0 0 10px}.muted{color:#5d6b65;font-size:.88rem}
+.import-card{padding:0;overflow:hidden}
+#importDetails summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer}
+#importDetails summary::-webkit-details-marker{display:none}
+#importDetails summary strong{display:block;font-size:.96rem;font-weight:600}
+#importDetails summary small{display:block;margin-top:3px;color:#68776f;font-size:.78rem}
+.summary-icon{font-size:1.35rem;color:#52645c;transition:transform .18s}
+#importDetails[open] .summary-icon{transform:rotate(180deg)}
+.import-content{padding:0 15px 14px;border-top:1px solid #e6eeea}
+.import-content .muted{margin:12px 0}
+input[type=search]{width:100%;padding:13px;border:1px solid #b8c9c1;border-radius:10px;font-size:1rem}
+button,.filebtn{display:inline-block;background:#126b58;color:white;border:0;border-radius:9px;padding:11px 14px;font-size:.95rem;margin:5px 5px 5px 0}
+.filebtn input{display:none}.secondary{background:#e5efeb;color:#174b3e}
+.status{font-size:.88rem;color:#52645c;margin-top:8px}.result{
+  display:flex;flex-wrap:wrap;
+min-width:0;flex-wrap:wrap;
+min-width:0;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  background:#ffffff;
+  border:1px solid #e3ebe7;
+  border-radius:12px;
+  padding:14px;
+  margin:10px 0;
+  cursor:pointer;
+  box-shadow:0 2px 6px rgba(0,0,0,.04);
+}.result-info{
+  flex:1;
+  min-width:0;
+}
+
+.result .status{
+  flex-shrink:0;
+  white-space:nowrap;
+  margin-top:0;
+}
+  .status.active{
+  color:#166534;
+  background:#dcfce7;
+  padding:5px 10px;
+  border-radius:8px;
+}
+
+.status.inactive{
+  color:#991b1b;
+  background:#fee2e2;
+  padding:5px 10px;
+  border-radius:8px;
+}
+.result strong{display:block}.tag{font-size:.78rem;color:#52645c}
+.detail{line-height:1.55}.detail b{color:#294c40}.empty{padding:18px;text-align:center;color:#63746c}
+small{color:#65756d}
+  .profile-header{
+  display:flex;
+  align-items:center;
+  gap:18px;
+  margin:16px 0 24px;
+}
+
+.profile-photo{
+  width:155px;
+  height:110px;
+  flex-shrink:0;
+  border-radius:14px;
+  background:#e7eeec;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  color:#52736d;
+  overflow:hidden;
+}
+
+.profile-photo span{
+  font-size:42px;
+}
+
+.profile-photo small{
+  display:none;
+}
+
+.profile-title{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  gap:8px;
+}
+
+.profile-title p{
+  margin:0;
+}
+
+.profile-title .status{
+  margin-top:4px;
+}
+  .results-map{
+  width:100%;
+  height:300px;
+  margin:16px 0;
+  border-radius:14px;
+  border:1px solid #e3e7e7;
+  overflow:hidden;
+  background:#e8eeee;
+}
+  /* Navegação principal */
+.main-nav{
+  display:flex;
+  gap:8px;
+  padding:10px 14px;
+  background:#eaf1f8;
+  border-bottom:1px solid #d5dfeb;
+  overflow-x:auto;
+}
+
+.main-nav button{
+  flex:1;
+  min-width:0;
+  padding:11px 8px;
+  border:1px solid #d5dfeb;
+  border-radius:9px;
+  background:white;
+  color:#17365d;
+  font-size:.9rem;
+  font-weight:600;
+  white-space:nowrap;
+}
+
+.main-nav button.active{
+  background:#1265b8;
+  color:white;
+  border-color:#1265b8;
+}
+  @media(max-width:600px){
+  .main-nav{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+
+  .main-nav button{
+    width:100%;
+    min-width:0;
+    white-space:normal;
+    padding:12px 4px;
+    font-size:.82rem;
+  }
+}
+  .page{
+  display:none;
+}
+
+#page-inicio{
+  display:block;
+}
+  .dashboard-stats{
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:12px;
+}
+
+.stat-card{
+  background:#fff;
+  border:1px solid #dce5ed;
+  border-radius:14px;
+  padding:16px 10px;
+  text-align:center;
+  box-shadow:0 2px 6px rgba(0,0,0,.08);
+}
+
+.stat-card span{
+  display:block;
+  font-size:.85rem;
+  color:#445;
+  margin-bottom:8px;
+}
+
+.stat-card strong{
+  display:block;
+  font-size:1.6rem;
+  color:#172b4d;
+}
+
+@media(max-width:700px){
+  .dashboard-stats{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <span class="brand-icon">📍</span>
+    <div>
+      <h1>ÁguaGPS</h1>
+      <p>Consulta offline de clientes, contadores e ramais</p>
+    </div>
+  </div>
+</header>
+  <nav class="main-nav">
+  <button class="active" data-page="inicio">⌂ Início</button>
+  <button data-page="clientes">♙ Clientes</button>
+  <button data-page="mapa">▧ Mapa</button>
+  <button data-page="importar">⇧ Importar dados</button>
+  <button data-page="definicoes">⚙ Definições</button>
+  <button data-page="ajuda">❔ Ajuda</button>
+</nav>
+<main>
+  <div id="page-inicio" class="page">
+    <section class="card">
+  <h2>Visão geral</h2>
+  <div class="dashboard-stats">
+    <div class="stat-card">
+      <span>Total de Clientes</span>
+      <strong id="statTotal">—</strong>
+    </div>
+    <div class="stat-card">
+      <span>Ativos</span>
+      <strong id="statAtivos">—</strong>
+      <small id="percentAtivos"></small>
+    </div>
+    <div class="stat-card">
+      <span>Anulados</span>
+      <strong id="statAnulados">—</strong>
+      <small id="percentAnulados"></small>
+    </div>
+    <div class="stat-card">
+      <span>Contadores</span>
+      <strong id="statContadores">—</strong>
+    </div>
+    <div class="stat-card">
+      <span>Ramais</span>
+      <strong id="statRamais">—</strong>
+    </div>
+  </div>
+</section>
+    <section class="card">
+  <h2>📅 Atualização Mensal</h2>
+  <div class="stat-card">
+    <strong id="estadoAtualizacao">A verificar...</strong>
+    <p id="dataAtualizacao">Próxima atualização: dia 1</p>
+  </div>
+</section>
+</div>
+  <div id="page-importar" class="page">
+<section class="card import-card">
+<details id="importDetails">
+<summary>
+  <span><strong>Dados e importação</strong><small>Importar ou atualizar clientes e coordenadas</small></span>
+  <span class="summary-icon" aria-hidden="true">⌄</span>
+</summary>
+<div class="import-content">
+  <p class="muted">Importa separadamente a lista de clientes e a tabela de coordenadas. Os dados ficam guardados neste telemóvel.</p>
+  <label class="filebtn">Importar clientes (.xlsx)<input id="clientsFile" type="file" accept=".xlsx,.xls"></label>
+  <label class="filebtn secondary">Importar coordenadas (.xlsx)<input id="locationsFile" type="file" accept=".xlsx,.xls"></label>
+  <div id="importStatus" class="status">Ainda não foram importados ficheiros.</div>
+  <div id="importPreview" class="card" style="display:none; margin-top:15px;">
+  <h3>Pré-visualização da importação</h3>
+  <div id="importPreviewContent"></div>
+</div>
+</div>
+  </details>
+</section>
+    
+<section class="card">
+  <h2>🛡️ Cópia de segurança</h2>
+  <p class="muted">
+    Guarda uma cópia dos dados do ÁguaGPS para poderes recuperá-los futuramente.
+  </p>
+  <button id="backupBtn">Criar cópia de segurança</button>
+  <div id="backupStatus" class="status">
+    Ainda não foi criada nenhuma cópia.
+  </div>
+  <hr style="margin:20px 0;">
+
+<h3>♻️ Restaurar cópia de segurança</h3>
+
+<p class="muted">
+  Seleciona um ficheiro de backup do ÁguaGPS para verificar os dados.
+</p>
+
+<label class="filebtn secondary">
+  Selecionar cópia de segurança (.json)
+  <input id="restoreFile" type="file" accept=".json,application/json">
+</label>
+
+<div id="restoreStatus" class="status">
+  Nenhum ficheiro selecionado.
+</div>
+  <button id="restoreBtn" style="display:none; margin-top:15px; background:#198754;">
+  Restaurar dados desta cópia
+</button>
+</section>
+
+    </div>
+  <div id="page-clientes" class="page">
+<section class="card">
+<h2>Pesquisar</h2>
+<select id="searchField">
+  <option value="consumidor">Número de consumidor</option>
+<option value="contador">Número de contador</option>
+<option value="nif">NIF</option>
+<option value="telefone">Telefone</option>
+<option value="nome">Nome do cliente</option>
+<option value="morada">Morada</option>
+</select>
+  
+<input id="search" type="search" placeholder="Introduz o valor a pesquisar">
+   <div id="resultsMap" class="results-map"></div>
+<div id="results"><div class="empty">Importa os ficheiros Excel para começar.</div></div>
+ </section>
+<section class="card" id="detailCard" hidden>
+  <h2>Ficha do Cliente</h2>
+
+  <div class="profile-header">
+    <div class="profile-photo" id="photoArea">
+      <span>📷</span>
+      <small>Fotografia do cliente</small>
+    </div>
+
+    <div class="profile-title">
+      
+      <p>Consumidor n.º <strong id="profileConsumer"></strong></p>
+      <span id="profileStatus" class="status"></span>
+    </div>
+  </div>
+
+  <div id="detail" class="detail"></div>
+
+  <div class="profile-actions">
+    <button id="mapBtn">Abrir localização no mapa</button>
+    <button class="secondary" id="editBtn">Editar ficha</button>
+    <button class="secondary" id="closeBtn">Fechar ficha</button>
+  </div>
+</section>
+<p class="muted">A consulta funciona sem Internet depois de a aplicação estar instalada e os ficheiros importados. Para abrir o mapa externo poderá ser necessária ligação à Internet.</p>
+    </div>
+
+<div id="page-mapa" class="page">
+  <section class="card">
+    <h2>Mapa geral</h2>
+
+    <p class="muted">
+      Visualização geográfica de clientes e ramais.
+    </p>
+
+    <div class="profile-actions">
+      <button id="gpsBtn">📍 A minha localização</button>
+    </div>
+
+    <h3>Contadores próximos</h3>
+
+    <label for="raioMapa">Raio de pesquisa</label>
+    <select id="raioMapa">
+      <option value="100">100 metros</option>
+      <option value="250" selected>250 metros</option>
+      <option value="500">500 metros</option>
+      <option value="1000">1 km</option>
+      <option value="2000">2 km</option>
+    </select>
+<label style="display:block; margin-top:12px;">
+  <input type="checkbox" id="ocultarAnulados">
+  Ocultar contadores anulados
+</label>
+    <div id="mapaGeral" style="height:450px; width:100%; border-radius:12px; margin-top:15px;"></div>
+
+    <div id="mapaStatus" class="muted">
+      A aguardar localização GPS.
+    </div>
+  </section>
+</div>
+
+</main>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const DB='aguagps-db', STORE='data';
+let customers=[], locations=[], selected=null;
+let indicePesquisa=[];
+let indiceRapido={};
+  let backupValidado = null;
+  let customerEdits = {};
+function openDB(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function save(key,value){const db=await openDB();return new Promise((res,rej)=>{const tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(value,key);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}
+async function load(key){const db=await openDB();return new Promise((res,rej)=>{const r=db.transaction(STORE).objectStore(STORE).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+
+  
+document.getElementById('backupBtn').addEventListener('click', async () => {
+  const estado = document.getElementById('backupStatus');
+
+  try {
+    estado.textContent = 'A preparar cópia de segurança...';
+
+    const db = await openDB();
+
+    const dados = await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly');
+      const store = tx.objectStore(STORE);
+
+      const chaves = store.getAllKeys();
+      const valores = store.getAll();
+
+      tx.oncomplete = () => {
+        resolve(chaves.result.map((chave, i) => ({
+          chave,
+          valor: valores.result[i]
+        })));
+      };
+
+      tx.onerror = () => reject(tx.error);
+    });
+
+    const backup = {
+      aplicacao: 'ÁguaGPS',
+      data: new Date().toISOString(),
+      versao: '1.2',
+      registos: dados
+    };
+
+    const ficheiro = new Blob(
+      [JSON.stringify(backup, null, 2)],
+      { type: 'application/json' }
+    );
+
+    const url = URL.createObjectURL(ficheiro);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'Aguagps_Backup_' +
+      new Date().toISOString().slice(0, 10) + '.json';
+
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    estado.textContent =
+      'Cópia de segurança criada com sucesso. ' +
+      dados.length + ' registos guardados.';
+
+    db.close();
+
+  } catch (erro) {
+    estado.textContent = 'Erro ao criar a cópia de segurança.';
+    console.error(erro);
+  }
+});
+
+  
+document.getElementById('restoreFile').addEventListener('change', async e => {
+  const estado = document.getElementById('restoreStatus');
+  const ficheiro = e.target.files[0];
+
+  if (!ficheiro) return;
+  backupValidado = null;
+document.getElementById('restoreBtn').style.display = 'none';
+
+  try {
+    estado.textContent = 'A verificar cópia de segurança...';
+
+    const texto = await ficheiro.text();
+    const backup = JSON.parse(texto);
+
+    if (
+      backup.aplicacao !== 'ÁguaGPS' ||
+      !Array.isArray(backup.registos) ||
+      !backup.data ||
+      !backup.versao
+    ) {
+      throw new Error('Ficheiro inválido ou incompatível.');
+    }
+
+    const chavesValidas = backup.registos.every(r =>
+      r && typeof r.chave === 'string' &&
+      Object.prototype.hasOwnProperty.call(r, 'valor')
+    );
+
+    if (!chavesValidas) {
+      throw new Error('Estrutura dos registos inválida.');
+    }
+backupValidado = backup;
+document.getElementById('restoreBtn').style.display = 'block';
+    estado.textContent =
+      'Cópia válida! ' + backup.registos.length +
+      ' registos encontrados. Data: ' +
+      new Date(backup.data).toLocaleString('pt-PT');
+
+  } catch (erro) {
+    estado.textContent = 'Não foi possível validar: ' + erro.message;
+  }
+});
+document.getElementById('restoreBtn').addEventListener('click', async () => {
+  if (!backupValidado) {
+    alert('Seleciona e valida primeiro uma cópia de segurança.');
+    return;
+  }
+
+  const confirmar = confirm(
+    'ATENÇÃO!\n\n' +
+    'Vais substituir todos os dados atuais pelos dados da cópia de segurança.\n\n' +
+    'Registos a recuperar: ' + backupValidado.registos.length +
+    '\n\nQueres continuar?'
+  );
+
+  if (!confirmar) return;
+
+  const estado = document.getElementById('restoreStatus');
+  estado.textContent = 'A recuperar os dados...';
+
+  let db;
+
+  try {
+    db = await openDB();
+
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite');
+      const store = tx.objectStore(STORE);
+
+      store.clear();
+
+      backupValidado.registos.forEach(registo => {
+        store.put(registo.valor, registo.chave);
+      });
+
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error || new Error('Restauro cancelado.'));
+    });
+
+    db.close();
+    estado.textContent = 'Restauro concluído. A atualizar a aplicação...';
+
+    setTimeout(() => location.reload(), 1000);
+
+  } catch (erro) {
+    if (db) db.close();
+
+    estado.textContent = 'Erro no restauro: ' + erro.message;
+    console.error(erro);
+  }
+});
+function construirIndiceRapido(){
+  indiceRapido={};
+
+  const campos=[
+    'consumidor',
+    'contador',
+    'nif',
+    'telefone',
+    'nome',
+    'morada'
+  ];
+
+  campos.forEach(campo=>{
+    const mapa=new Map();
+
+    indicePesquisa.forEach((registo,i)=>{
+      const texto=registo[campo] || '';
+      const pares=new Set();
+
+      for(let j=0;j<texto.length-1;j++){
+        pares.add(texto.slice(j,j+2));
+      }
+
+      pares.forEach(par=>{
+        if(!mapa.has(par)) mapa.set(par,[]);
+        mapa.get(par).push(i);
+      });
+    });
+
+    indiceRapido[campo]=mapa;
+  });
+}
+
+  
+  function norm(v){return String(v??'').trim().toLowerCase()}
+function cell(row,...keys){for(const k of keys){const found=Object.keys(row).find(x=>norm(x)===norm(k));if(found!==undefined)return row[found]}return ''}
+async function readExcel(file){if(!window.XLSX)throw new Error('A biblioteca Excel ainda não está disponível. Abre a aplicação com Internet e tenta novamente.');const buf=await file.arrayBuffer();const wb=XLSX.read(buf,{type:'array',raw:false});const ws=wb.Sheets[wb.SheetNames[0]];return XLSX.utils.sheet_to_json(ws,{defval:'',raw:false})}
+function validarExcelClientes(rows) {
+  const resultado = {
+    valido: true,
+    erros: [],
+    novos: 0,
+    existentes: 0,
+    colunasEmFalta: []
+  };
+
+  if (!rows.length) {
+    resultado.erros.push('O ficheiro não contém clientes.');
+    resultado.valido = false;
+    return resultado;
+  }
+
+  const cabecalhos = Object.keys(rows[0]).map(norm);
+
+  if (!cabecalhos.includes('consumidor')) {
+    resultado.erros.push('Falta a coluna consumidor.');
+    resultado.valido = false;
+    return resultado;
+  }
+
+  const colunas = [
+    'consumidor', 'estado', 'nome', 'rua', 'npo',
+    'npo_obs', 'lugar', 'telefone', 'nif',
+    'contador', 'contador_marca', 'dn', 'san',
+    'ramal', 'contador_local'
+  ];
+
+  resultado.colunasEmFalta = colunas.filter(
+    c => !cabecalhos.includes(norm(c))
+  );
+
+  const vistos = new Set();
+  const existentes = new Set(
+    customers.map(r => norm(r._consumidor || cell(r, 'consumidor')))
+      .filter(Boolean)
+  );
+
+  rows.forEach((r, i) => {
+    const numero = String(cell(r, 'consumidor')).trim();
+    const chave = norm(numero);
+
+    if (!chave) {
+      resultado.erros.push(
+        'Linha ' + (i + 2) + ': número de consumidor vazio.'
+      );
+      return;
+    }
+
+    if (vistos.has(chave)) {
+      resultado.erros.push(
+        'Número de consumidor duplicado: ' + numero
+      );
+      return;
+    }
+
+    vistos.add(chave);
+
+    if (existentes.has(chave)) {
+      resultado.existentes++;
+    } else {
+      resultado.novos++;
+    }
+  });
+
+  resultado.valido = resultado.erros.length === 0;
+
+  return resultado;
+}
+function compararClientesExcel(rows) {
+  const campos = [
+    'estado', 'nome', 'rua', 'npo', 'npo_obs', 'lugar',
+    'telefone', 'contador', 'contador_marca', 'dn', 'san',
+    'ramal', 'contador_local'
+  ];
+
+  const existentes = new Map(
+    customers.map(r => [
+      norm(r._consumidor || cell(r, 'consumidor')),
+      r
+    ])
+  );
+  const diferencas = [];
+
+  rows.forEach(novo => {
+    const numero = norm(cell(novo, 'consumidor'));
+    const atual = existentes.get(numero);
+    if (!atual) return;
+
+    campos.forEach(campo => {
+      // Uma coluna ausente no Excel nunca pode apagar dados existentes.
+      const chaveExcel = Object.keys(novo).find(k => norm(k) === norm(campo));
+      if (chaveExcel === undefined) return;
+
+      const valorAtual = String(cell(atual, campo)).trim();
+      const valorNovo = String(novo[chaveExcel] ?? '').trim();
+      if (norm(valorAtual) !== norm(valorNovo)) {
+        diferencas.push({
+          consumidor: numero,
+          campo,
+          atual: valorAtual,
+          novo: valorNovo,
+          manual: !!(customerEdits[numero] && customerEdits[numero][campo])
+        });
+      }
+    });
+  });
+  return diferencas;
+}
+
+let clientesPendentesImportacao = null;
+let diferencasPendentesImportacao = [];
+
+function mostrarPreVisualizacao(resultado, total) {
+  const caixa = document.getElementById('importPreview');
+  const conteudo = document.getElementById('importPreviewContent');
+  caixa.style.display = 'block';
+  conteudo.innerHTML = '';
+
+  const resumo = document.createElement('div');
+  resumo.innerHTML =
+    '<p><strong>Registos no Excel:</strong> ' + total + '</p>' +
+    '<p><strong>Clientes novos:</strong> ' + resultado.novos + '</p>' +
+    '<p><strong>Clientes existentes:</strong> ' + resultado.existentes + '</p>' +
+    '<p><strong>Diferenças encontradas:</strong> ' + diferencasPendentesImportacao.length + '</p>';
+  conteudo.appendChild(resumo);
+
+  if (resultado.colunasEmFalta.length) {
+    const aviso = document.createElement('p');
+    aviso.textContent = 'Colunas em falta (os dados atuais serão mantidos): ' +
+      resultado.colunasEmFalta.join(', ');
+    conteudo.appendChild(aviso);
+  }
+
+  if (resultado.erros.length) {
+    const erros = document.createElement('div');
+    erros.style.color = '#c62828';
+    resultado.erros.forEach(erro => {
+      const linha = document.createElement('p');
+      linha.textContent = erro;
+      erros.appendChild(linha);
+    });
+    conteudo.appendChild(erros);
+  }
+
+  if (diferencasPendentesImportacao.length) {
+    const titulo = document.createElement('h4');
+    titulo.textContent = 'Alterações detetadas';
+    conteudo.appendChild(titulo);
+
+    const lista = document.createElement('div');
+    lista.style.maxHeight = '280px';
+    lista.style.overflowY = 'auto';
+
+    diferencasPendentesImportacao.forEach(d => {
+      const linha = document.createElement('p');
+      linha.style.borderBottom = '1px solid #ddd';
+      linha.style.padding = '6px 0';
+      linha.textContent = `Consumidor ${d.consumidor} · ${d.campo}: "${d.atual}" → "${d.novo}"` +
+        (d.manual ? ' · alteração manual: será pedida confirmação' : ' · atualização automática');
+      lista.appendChild(linha);
+    });
+    conteudo.appendChild(lista);
+  }
+
+  const estado = document.createElement('p');
+  estado.textContent = resultado.valido
+    ? 'Validação concluída. Revê os dados antes de importar.'
+    : 'Importação bloqueada. Corrige os erros antes de continuar.';
+  conteudo.appendChild(estado);
+
+  const botaoAnterior = document.getElementById('confirmClientsImport');
+  if (botaoAnterior) botaoAnterior.remove();
+
+  if (resultado.valido && clientesPendentesImportacao) {
+    const botao = document.createElement('button');
+    botao.id = 'confirmClientsImport';
+    botao.type = 'button';
+    botao.textContent = 'Confirmar importação';
+    botao.style.marginTop = '12px';
+    botao.addEventListener('click', importarClientesPendentes);
+    conteudo.appendChild(botao);
+  }
+}
+
+async function importarClientesPendentes() {
+  if (!Array.isArray(clientesPendentesImportacao)) {
+    alert('Não existe um ficheiro validado para importar.');
+    return;
+  }
+
+  const rows = clientesPendentesImportacao;
+  const diferencas = diferencasPendentesImportacao;
+  const novosClientes = [];
+  const clientesTrabalho = customers.map(r => ({ ...r }));
+  const edicoesTrabalho = JSON.parse(JSON.stringify(customerEdits || {}));
+  let atualizados = 0;
+  let ignoradosManuais = 0;
+
+  const porNumero = new Map(
+    clientesTrabalho.map(r => [norm(r._consumidor || cell(r, 'consumidor')), r])
+  );
+
+  rows.forEach(novo => {
+    const numeroOriginal = String(cell(novo, 'consumidor')).trim();
+    const numero = norm(numeroOriginal);
+    if (!numero) return;
+
+    const atual = porNumero.get(numero);
+    if (!atual) {
+      // O NIF é importado para clientes novos; o número fica fixado em _consumidor.
+      const registo = { ...novo, _consumidor: numeroOriginal };
+      novosClientes.push(registo);
+      porNumero.set(numero, registo);
+      return;
+    }
+
+    const camposPresentes = Object.keys(novo);
+    let alterou = false;
+
+    camposPresentes.forEach(chaveExcel => {
+      const campo = norm(chaveExcel);
+      if (['consumidor', 'nif'].includes(campo)) return;
+
+      const chaveAtual = Object.keys(atual).find(k => norm(k) === campo) || chaveExcel;
+      const valorNovo = novo[chaveExcel];
+
+      if (norm(atual[chaveAtual]) === norm(valorNovo)) return;
+
+      const marcadoManual = !!(edicoesTrabalho[numero] && edicoesTrabalho[numero][campo]);
+      if (marcadoManual) {
+        const autorizado = confirm(
+          `Consumidor ${numeroOriginal}\nCampo: ${chaveExcel}\n\n` +
+          `Valor atual: ${String(atual[chaveAtual] ?? '')}\n` +
+          `Valor novo: ${String(valorNovo ?? '')}\n\n` +
+          'Queres substituir o valor alterado manualmente pelo valor do Excel?'
+        );
+        if (!autorizado) {
+          ignoradosManuais++;
+          return;
+        }
+        delete edicoesTrabalho[numero][campo];
+        if (!Object.keys(edicoesTrabalho[numero]).length) delete edicoesTrabalho[numero];
+      }
+
+      atual[chaveAtual] = valorNovo;
+      alterou = true;
+    });
+
+    if (alterou) atualizados++;
+  });
+
+  const confirmacao = confirm(
+    'CONFIRMAR IMPORTAÇÃO\n\n' +
+    `Clientes novos: ${novosClientes.length}\n` +
+    `Clientes existentes com alterações: ${atualizados}\n` +
+    `Diferenças manuais não autorizadas: ${ignoradosManuais}\n\n` +
+    'Os clientes ausentes no Excel, fotografias e restantes dados internos serão preservados. Continuar?'
+  );
+  if (!confirmacao) return;
+
+  const botao = document.getElementById('confirmClientsImport');
+  if (botao) {
+    botao.disabled = true;
+    botao.textContent = 'A guardar...';
+  }
+
+  try {
+    const resultadoFinal = clientesTrabalho.concat(novosClientes);
+    await save('customers', resultadoFinal);
+    await save('customerEdits', edicoesTrabalho);
+    customerEdits = edicoesTrabalho;
+    await save('clientsImportDate', new Date().toISOString());
+
+    customers = resultadoFinal;
+    indicePesquisa = customers.map(r => ({
+      consumidor: norm(r._consumidor || cell(r, 'consumidor')),
+      contador: norm(cell(r, 'Contador', 'contador')),
+      nif: norm(cell(r, 'nif')),
+      telefone: norm(cell(r, 'telefone')),
+      nome: norm(cell(r, 'nome')),
+      morada: norm([
+        cell(r, 'rua'), cell(r, 'npo'),
+        cell(r, 'localidade'), cell(r, 'lugar')
+      ].join(' '))
+    }));
+    construirIndiceRapido();
+    atualizarPainel();
+    status();
+    render();
+
+    document.getElementById('importStatus').textContent =
+      `Importação concluída: ${novosClientes.length} novos, ${atualizados} atualizados.`;
+    document.getElementById('importPreview').style.display = 'none';
+    clientesPendentesImportacao = null;
+    diferencasPendentesImportacao = [];
+    document.getElementById('clientsFile').value = '';
+  } catch (erro) {
+    if (botao) {
+      botao.disabled = false;
+      botao.textContent = 'Tentar guardar novamente';
+    }
+    alert('Erro ao guardar a importação: ' + erro.message);
+  }
+}
+
+document.getElementById('clientsFile').addEventListener('change', async e => {
+  const ficheiro = e.target.files[0];
+  if (!ficheiro) return;
+
+  try {
+    const rows = await readExcel(ficheiro);
+    const resultado = validarExcelClientes(rows);
+
+    clientesPendentesImportacao = resultado.valido ? rows : null;
+    diferencasPendentesImportacao = resultado.valido
+      ? compararClientesExcel(rows)
+      : [];
+
+    mostrarPreVisualizacao(resultado, rows.length);
+    document.getElementById('importStatus').textContent =
+      resultado.valido
+        ? 'Ficheiro analisado. Revê as diferenças e confirma para importar.'
+        : 'Ficheiro com erros. Importação bloqueada.';
+  } catch (err) {
+    clientesPendentesImportacao = null;
+    diferencasPendentesImportacao = [];
+    alert(err.message);
+  }
+});
+document.getElementById('locationsFile').addEventListener('change',async e=>{try{const rows=await readExcel(e.target.files[0]);locations=rows.map(r=>({_ramal:String(cell(r,'ramal')).trim(),lat:Number(String(cell(r,'x')).replace(',','.')),lon:Number(String(cell(r,'y')).replace(',','.'))})).filter(x=>x._ramal&&Number.isFinite(x.lat)&&Number.isFinite(x.lon));await save('locations',locations);await save('locationsImportDate',new Date().toISOString());status();render()}catch(err){alert(err.message)}});
+  function status(){document.getElementById('importStatus').textContent=`Clientes: ${customers.length} | Ramais com coordenadas: ${locations.length}`;}
+function locationFor(r){return locations.find(x=>x._ramal===String(r._ramal).trim())}
+
+let mapaResultados = null;
+let camadaMarcadores = null;
+let temporizadorMapa = null;
+function atualizarMapa(hits) {
+  const elemento = document.getElementById('resultsMap');
+
+  const pontos = hits.slice(0, 20).map(r => {
+    const l = locationFor(r);
+    return l ? { cliente: r, lat: l.lat, lon: l.lon } : null;
+  }).filter(p =>
+    p && Number.isFinite(p.lat) &&
+    Number.isFinite(p.lon)
+  );
+
+  if (!pontos.length) {
+    elemento.style.display = 'none';
+    return;
+  }
+
+  elemento.style.display = 'block';
+
+  if (!mapaResultados) {
+    mapaResultados = L.map('resultsMap');
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(mapaResultados);
+
+    camadaMarcadores = L.layerGroup().addTo(mapaResultados);
+  }
+
+  camadaMarcadores.clearLayers();
+
+  const grupos = {};
+
+ const ocultar = document.getElementById('ocultarAnulados').checked;
+
+pontos
+.filter(p => !ocultar || ['ativo','activo'].includes(norm(cell(p.cliente,'estado'))))
+.forEach(p => {
+    const chave = `${p.lat},${p.lon}`;
+
+    if (!grupos[chave]) grupos[chave] = [];
+    grupos[chave].push(p.cliente);
+  });
+
+  const limites = [];
+
+  Object.values(grupos).forEach(clientes => {
+    const l = locationFor(clientes[0]);
+    const posicao = [l.lat, l.lon];
+
+    limites.push(posicao);
+
+    const conteudo = clientes.map(r =>
+      `<strong>${esc(cell(r,'nome') || 'Cliente sem nome')}</strong><br>
+       Consumidor n.º ${esc(r._consumidor)}`
+    ).join('<hr>');
+
+    L.marker(posicao)
+      .bindPopup(conteudo)
+      .addTo(camadaMarcadores);
+  });
+
+  mapaResultados.fitBounds(limites, { padding: [25, 25] });
+
+  setTimeout(() => mapaResultados.invalidateSize(), 100);
+}
+
+function render(){
+  const q=norm(document.getElementById('search').value);
+  const campo=document.getElementById('searchField').value;
+  const box=document.getElementById('results');
+const ficha = document.getElementById('detailCard');
+box.parentElement.insertAdjacentElement('afterend', ficha);
+ficha.hidden = true;
+  if(!customers.length){
+    box.innerHTML='<div class="empty">Importa primeiro o ficheiro de clientes.</div>';
+    return;
+  }
+
+  if(!q){
+    box.innerHTML='<div class="empty">Introduz o valor a pesquisar.</div>';
+    return;
+  }
+
+  const campoIndice = {
+  consumidor: 'consumidor',
+  contador: 'contador',
+  nif: 'nif',
+  telefone: 'telefone',
+  nome: 'nome',
+  morada: 'morada'
+};
+
+const chave = campoIndice[campo];
+let candidatos = [];
+
+if(q.length < 2){
+  candidatos = indicePesquisa
+    .map((r,i) => r[chave]?.includes(q) ? i : -1)
+    .filter(i => i !== -1);
+}else{
+  const mapa = indiceRapido[chave];
+  const pares = [];
+
+  for(let i=0;i<q.length-1;i++){
+    pares.push(q.slice(i,i+2));
+  }
+
+  const listas = pares.map(par => mapa.get(par) || []);
+
+  if(listas.some(lista => lista.length === 0)){
+    candidatos = [];
+  }else{
+    listas.sort((a,b) => a.length-b.length);
+    const conjuntos = listas.map(lista => new Set(lista));
+    candidatos = listas[0].filter(i =>
+      conjuntos.every(conjunto => conjunto.has(i))
+    );
+  }
+}
+
+const hits = candidatos
+  .filter(i => indicePesquisa[i]?.[chave]?.includes(q))
+  .map(i => customers[i]);
+
+box.innerHTML = hits.length
+  ? hits.map(r => {
+      const estado = cell(r,'estado') || '';
+      const ativo = ['ativo','activo'].includes(norm(estado));
+
+      return `<div class="result" data-index="${customers.indexOf(r)}">
+        <div class="result-info">
+          <strong>${esc(cell(r,'nome') || 'Cliente sem nome')}</strong>
+          <span>Consumidor n.º ${esc(r._consumidor)}</span>
+          <span>Contador: ${esc(cell(r,'Contador','contador'))}</span>
+        </div>
+        <span class="status ${ativo ? 'active' : 'inactive'}">${esc(estado)}</span>
+      </div>`;
+    }).join('')
+  : '<div class="empty">Não foram encontrados resultados.</div>';
+
+box.querySelectorAll('.result').forEach(el =>
+  el.onclick = () => show(customers[Number(el.dataset.index)], el)
+);
+ clearTimeout(temporizadorMapa);
+temporizadorMapa = setTimeout(() => {
+  atualizarMapa(hits);
+}, 500);  
+}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(r, elemento){
+  selected=r;
+  const location=locationFor(r);
+
+  
+  document.getElementById('profileConsumer').textContent=r._consumidor;
+
+  const estado=cell(r,'estado')||'';
+  const status=document.getElementById('profileStatus');
+  status.textContent=estado;
+  status.className='status '+(['ativo','activo'].includes(norm(estado))?'active':'inactive');
+  const photo=document.getElementById('photoArea');
+  photo.innerHTML='<span>📷</span><small>Fotografia do cliente</small>';
+
+  const grupos=[
+    ['Dados do Cliente',['nome','nif','telefone']],
+    ['Morada e Localização',['rua','npo','localidade','lugar','npo_obs']],
+    ['Dados do Contador',['Contador','Marca','DN','Data Fabrico']],
+    ['Ramal e Sistema',['ramal','san']]
+  ];
+
+  document.getElementById('detail').innerHTML = grupos.map(([titulo, campos]) => {
+  const linhas = campos.map(k => {
+    const valor = String(cell(r,k) ?? '').trim();
+    if (!valor || ['.', '-'].includes(valor)) return '';
+    return `<div><b>${esc(k)}:</b> ${esc(valor)}</div>`;
+  }).join('');
+
+  return `<div class="detail-group"><h3>${titulo}</h3>${linhas}</div>`;
+}).join('') +
+`<div class="detail-group"><h3>Georreferenciação</h3><div><b>Coordenadas:</b> ${location ? `${location.lat}, ${location.lon}` : 'Sem coordenadas'}</div></div>`;
+  document.getElementById('mapBtn').onclick=()=>{
+    const l=locationFor(selected);
+    if(l) window.location.href=`https://www.google.com/maps?q=${l.lat},${l.lon}`;
+  };
+
+  const ficha = document.getElementById('detailCard');
+elemento.insertAdjacentElement('afterend', ficha);
+ficha.hidden = false;
+}
+document.getElementById('closeBtn').onclick=()=>document.getElementById('detailCard').hidden=true;
+document.getElementById('search').addEventListener('input',render);
+document.getElementById('searchField').addEventListener('change',render);
+
+function atualizarPainel(){
+  const total = customers.length;
+  const ativos = customers.filter(r =>
+    ['ativo','activo'].includes(norm(cell(r,'estado')))
+  ).length;
+
+  const anulados = total - ativos;
+  const percentAtivos = total ? (ativos / total * 100).toFixed(1) : 0;
+const percentAnulados = total ? (anulados / total * 100).toFixed(1) : 0;
+
+  const contadores = new Set(
+  customers
+    .filter(r => ['ativo','activo'].includes(norm(cell(r,'estado'))))
+    .map(r => norm(cell(r,'Contador')))
+    .filter(Boolean)
+).size;
+  
+  const ramais = new Set(
+    customers.map(r => String(cell(r,'ramal')).trim()).filter(Boolean)
+  ).size;
+
+  document.getElementById('statTotal').textContent = total.toLocaleString('pt-PT');
+  document.getElementById('statAtivos').textContent = ativos.toLocaleString('pt-PT');
+  document.getElementById('statAnulados').textContent = anulados.toLocaleString('pt-PT');
+  document.getElementById('percentAtivos').textContent = percentAtivos + '%';
+document.getElementById('percentAnulados').textContent = percentAnulados + '%';
+  document.getElementById('statContadores').textContent = contadores.toLocaleString('pt-PT');
+  document.getElementById('statRamais').textContent = ramais.toLocaleString('pt-PT');
+}
+  
+(async function iniciar() {
+  customers = await load('customers') || [];
+  locations = await load('locations') || [];
+  customerEdits = await load('customerEdits') || {};
+  const dataClientes = await load('clientsImportDate');
+const dataCoordenadas = await load('locationsImportDate');
+
+const agora = new Date();
+const mesAtualizado = dataClientes && dataCoordenadas &&
+  new Date(dataClientes).getMonth() === agora.getMonth() &&
+  new Date(dataClientes).getFullYear() === agora.getFullYear() &&
+  new Date(dataCoordenadas).getMonth() === agora.getMonth() &&
+  new Date(dataCoordenadas).getFullYear() === agora.getFullYear();
+
+const estado = document.getElementById('estadoAtualizacao');
+const data = document.getElementById('dataAtualizacao');
+
+estado.textContent = mesAtualizado ? 'Atualizado' : 'Pendente';
+estado.style.color = mesAtualizado ? 'green' : '#c07800';
+
+const proximaData = new Date(agora.getFullYear(), agora.getMonth() + 1, 1);
+
+const datasImportacao = [dataClientes, dataCoordenadas]
+  .filter(Boolean)
+  .map(d => new Date(d));
+
+const ultimaData = datasImportacao.length
+  ? new Date(Math.max(...datasImportacao.map(d => d.getTime())))
+  : null;
+
+data.innerHTML =
+  (ultimaData
+    ? 'Última atualização: ' + ultimaData.toLocaleDateString('pt-PT')
+    : 'Ainda sem importações') +
+  '<br>Próxima atualização: ' +
+  proximaData.toLocaleDateString('pt-PT');
+  
+  atualizarPainel();
+
+  indicePesquisa = customers.map(r => ({
+    consumidor: norm(r._consumidor),
+    contador: norm(cell(r, 'Contador', 'contador')),
+    nif: norm(cell(r, 'nif')),
+    telefone: norm(cell(r, 'telefone')),
+    nome: norm(cell(r, 'nome')),
+    morada: norm([
+      cell(r, 'rua'),
+      cell(r, 'npo'),
+      cell(r, 'localidade'),
+      cell(r, 'lugar')
+    ].join(' '))
+  }));
+
+  construirIndiceRapido();
+
+  status();
+  render();
+})();
+document.querySelectorAll('.main-nav [data-page]').forEach(botao => {
+  botao.addEventListener('click', () => {
+    const pagina = document.getElementById('page-' + botao.dataset.page);
+
+    if (!pagina) {
+      alert('Esta página ainda está em desenvolvimento.');
+      return;
+    }
+
+    document.querySelectorAll('.page').forEach(p => {
+      p.style.display = 'none';
+    });
+
+    pagina.style.display = 'block';
+
+    document.querySelectorAll('.main-nav button').forEach(b => {
+      b.classList.remove('active');
+    });
+
+    botao.classList.add('active');
+  });
+});
+  
+let mapaGeral = null;
+let marcadorGPS = null;
+  let camadaContadores = null;
+let posicaoAtualGPS = null;
+
+function distanciaMetros(lat1, lon1, lat2, lon2) {
+  const R = 6371000;
+  const rad = v => v * Math.PI / 180;
+
+  const dLat = rad(lat2 - lat1);
+  const dLon = rad(lon2 - lon1);
+
+  const a = Math.sin(dLat / 2) ** 2 +
+    Math.cos(rad(lat1)) * Math.cos(rad(lat2)) *
+    Math.sin(dLon / 2) ** 2;
+
+  return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+function atualizarContadoresProximos() {
+  if (!mapaGeral || !posicaoAtualGPS) return;
+
+  if (!camadaContadores) {
+    camadaContadores = L.layerGroup().addTo(mapaGeral);
+  }
+
+  camadaContadores.clearLayers();
+
+  const raio = Number(document.getElementById('raioMapa').value);
+  const ocultar = document.getElementById('ocultarAnulados').checked;
+
+  const clientesPorRamal = new Map();
+
+  customers.forEach(r => {
+    const ramal = String(cell(r, 'ramal')).trim();
+    if (!ramal) return;
+
+    const ativo = ['ativo', 'activo'].includes(norm(cell(r, 'estado')));
+    if (ocultar && !ativo) return;
+
+    if (!clientesPorRamal.has(ramal)) {
+      clientesPorRamal.set(ramal, []);
+    }
+
+    clientesPorRamal.get(ramal).push(r);
+  });
+
+  const grupos = {};
+
+  locations.forEach(loc => {
+    const clientes = clientesPorRamal.get(loc._ramal);
+    if (!clientes) return;
+
+    const distancia = distanciaMetros(
+      posicaoAtualGPS.lat,
+      posicaoAtualGPS.lon,
+      loc.lat,
+      loc.lon
+    );
+
+    if (distancia > raio) return;
+
+    const chave = `${loc.lat},${loc.lon}`;
+    if (!grupos[chave]) grupos[chave] = {loc, clientes: [], distancia};
+
+    grupos[chave].clientes.push(...clientes);
+  });
+
+  Object.values(grupos).forEach(grupo => {
+    const temAtivo = grupo.clientes.some(r =>
+      ['ativo', 'activo'].includes(norm(cell(r, 'estado')))
+    );
+
+    const cor = temAtivo ? '#198754' : '#dc3545';
+
+    const conteudo = grupo.clientes.map(r =>
+      `<strong>${esc(cell(r, 'nome') || 'Cliente sem nome')}</strong><br>
+       Consumidor: ${esc(r._consumidor)}<br>
+       Estado: ${esc(cell(r, 'estado'))}`
+    ).join('<hr>');
+
+    L.circleMarker([grupo.loc.lat, grupo.loc.lon], {
+      radius: 8,
+      color: cor,
+      fillColor: cor,
+      fillOpacity: 0.85
+    })
+    .bindPopup(conteudo)
+    .addTo(camadaContadores);
+  });
+
+  document.getElementById('mapaStatus').textContent =
+    `${Object.keys(grupos).length} localizações encontradas num raio de ${raio} metros.`;
+}
+  document.getElementById('ocultarAnulados').addEventListener('change', () => {
+  if (posicaoAtualGPS) atualizarContadoresProximos();
+});
+
+document.getElementById('raioMapa').addEventListener('change', () => {
+  if (posicaoAtualGPS) atualizarContadoresProximos();
+});
+function iniciarMapaGeral() {
+  const elemento = document.getElementById('mapaGeral');
+
+  if (!mapaGeral) {
+    mapaGeral = L.map(elemento).setView([37.13, -7.65], 12);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap'
+    }).addTo(mapaGeral);
+  }
+
+  setTimeout(() => mapaGeral.invalidateSize(), 200);
+}
+
+document.querySelector('.main-nav [data-page="mapa"]')
+  .addEventListener('click', () => {
+    setTimeout(iniciarMapaGeral, 100);
+  });
+
+document.getElementById('gpsBtn').addEventListener('click', () => {
+  const estado = document.getElementById('mapaStatus');
+
+  if (!navigator.geolocation) {
+    estado.textContent = 'Este dispositivo não suporta localização GPS.';
+    return;
+  }
+
+  estado.textContent = 'A obter localização GPS...';
+
+  navigator.geolocation.getCurrentPosition(
+    posicao => {
+      const lat = posicao.coords.latitude;
+      const lon = posicao.coords.longitude;
+
+      iniciarMapaGeral();
+      mapaGeral.setView([lat, lon], 17);
+
+      if (marcadorGPS) {
+        marcadorGPS.setLatLng([lat, lon]);
+      } else {
+        marcadorGPS = L.marker([lat, lon]).addTo(mapaGeral);
+      }
+
+      marcadorGPS.bindPopup('A minha localização').openPopup();
+posicaoAtualGPS = {lat, lon};
+atualizarContadoresProximos();
+      estado.textContent = 'Localização GPS obtida com sucesso.';
+    },
+    erro => {
+      estado.textContent = 'Não foi possível obter a localização. Verifica as permissões de GPS.';
+    },
+    { enableHighAccuracy: true, timeout: 15000 }
+  );
+});
+
+</script>
+</body></html>
